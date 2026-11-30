@@ -1,0 +1,108 @@
+/* Estilos generales */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #F8FAFC;
+    color: #1E293B;
+    margin: 0;
+    padding: 20px;
+}
+
+/* Encabezado */
+.header {
+    background-color: #1E293B;
+    color: white;
+    padding: 20px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.header-titulo {
+    margin: 0;
+}
+
+.texto-verde {
+    color: #10B981;
+}
+
+.header-subtitulo {
+    margin: 5px 0 0 0;
+    color: #CBD5E1;
+}
+
+/* Contenedor y módulos */
+.contenedor {
+    max-width: 800px;
+    margin: 20px auto;
+}
+
+.modulo {
+    background-color: white;
+    padding: 20px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.modulo-titulo {
+    margin-top: 0;
+}
+
+/* Tarjeta visual de saldo */
+.tarjeta-saldo {
+    background-color: #050A12;
+    color: white;
+    padding: 15px;
+    border-radius: 8px;
+    border: 2px solid #10B981;
+    margin-bottom: 15px;
+}
+
+.tarjeta-saldo.excedido {
+    border-color: #EF4444;
+}
+
+.tarjeta-base {
+    margin: 0;
+    font-size: 12px;
+    color: #94A3B8;
+}
+
+.tarjeta-minutos {
+    margin: 5px 0;
+    font-size: 26px;
+    color: #10B981;
+}
+
+.tarjeta-minutos.excedido {
+    color: #EF4444;
+}
+
+.tarjeta-estado {
+    margin: 0;
+    font-size: 13px;
+}
+
+/* Alerta de exceso */
+.alerta-exceso {
+    display: none;
+    background-color: #FEF2F2;
+    color: #991B1B;
+    padding: 12px;
+    border-left: 4px solid #EF4444;
+    margin-top: 15px;
+}
+
+.alerta-exceso.visible {
+    display: block;
+}
+
+.alerta-titulo {
+    margin: 0 0 8px 0;
+}
+
+/* Pie de página */
+.footer {
+    text-align: center;
+    font-size: 12px;
+    color: #64748B;
+}
