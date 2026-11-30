@@ -7,4 +7,101 @@
     <script src="MinutoZero.js"></script>
 </head>
 <body>
+
+    <!-- ENCABEZADO PRINCIPAL -->
+    <header class="header">
+        <h1 class="header-titulo">Minuto<span class="texto-verde">Zero</span></h1>
+        <p class="header-subtitulo">Tu presupuesto diario de 1.440 minutos para universitarios</p>
+    </header>
+
+    <!-- CONTENEDOR DE LOS MÓDULOS -->
+    <main class="contenedor">
+
+        <!-- MÓDULO 1: TARJETA DE SALDO Y CONTROL DE LÍMITE -->
+        <section class="modulo">
+            <h2 class="modulo-titulo">1. Tu Tarjeta de Saldo Diario (Usuario: Wilmar)</h2>
+
+            <!-- TARJETA VISUAL DE SALDO -->
+            <div id="tarjeta" class="tarjeta-saldo">
+                <p class="tarjeta-base">BASE DIARIA: 1.440 MINUTOS</p>
+                <h3 id="saldo-texto" class="tarjeta-minutos">600 minutos libres</h3>
+                <p id="tarjeta-estado" class="tarjeta-estado">Estado: Presupuesto normal</p>
+            </div>
+
+            <!-- LISTA DE GASTOS FIJOS -->
+            <p>Gastos fijos del día (840 min):</p>
+            <ul>
+                <li>Sueño (8 horas): <strong>480 min</strong></li>
+                <li>Clases (4 horas): <strong>240 min</strong></li>
+                <li>Tomar y jugar (2 horas): <strong>120 min</strong></li>
+            </ul>
+
+            <!-- ALERTA OCULTA: SOLO APARECE CUANDO SE PASA DE 1.440 MIN -->
+            <div id="alerta-exceso" class="alerta-exceso">
+                <p class="alerta-titulo"><strong>⚠️ Límite excedido: Preparando desinstalación de apps excedentes</strong></p>
+                <ul id="lista-excedentes" class="lista-excedentes"></ul>
+            </div>
+
+            <!-- BOTONES DE PRUEBA PARA EL WIREFRAME -->
+            <p class="texto-prueba">Probar consumo extra:</p>
+            <button onclick="agregarApp('TikTok', 450)">+ TikTok (450 min)</button>
+            <button onclick="agregarApp('Instagram', 300)">+ Instagram (300 min)</button>
+        </section>
+
+        <!-- MÓDULO 2 Y 3: PRIORIDADES Y HORARIOS -->
+        <section class="modulo">
+            <h2 class="modulo-titulo">2 y 3. Inversiones Prioritarias y Agenda</h2>
+            <p>Elige máximo 4 metas a la semana. El sistema te avisa si se cruzan los horarios:</p>
+            
+            <table class="tabla-agenda">
+                <thead>
+                    <tr>
+                        <th>Prioridad</th>
+                        <th>Horario</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1. Proyecto de programación (600 min)</td>
+                        <td>Martes 2:00 pm - 4:00 pm</td>
+                        <td class="estado-ok"><strong>✔️ Agendado</strong></td>
+                    </tr>
+                    <tr>
+                        <td>2. Estudiar para parcial (300 min)</td>
+                        <td>Miércoles 4:00 pm - 6:00 pm</td>
+                        <td class="estado-ok"><strong>✔️ Agendado</strong></td>
+                    </tr>
+                    <tr>
+                        <td>3. Ir al gimnasio (180 min)</td>
+                        <td>Jueves 5:00 pm - 6:30 pm</td>
+                        <td class="estado-ok"><strong>✔️ Agendado</strong></td>
+                    </tr>
+                    <tr class="fila-cruce">
+                        <td>4. Reunión de grupo (90 min)</td>
+                        <td>Martes 3:00 pm - 4:30 pm</td>
+                        <td class="estado-error"><strong>!!! Cruce de horario</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- MÓDULO 4 Y 5: AUDITORÍA SEMANAL -->
+        <section class="modulo">
+            <h2 class="modulo-titulo">4 y 5. Auditoría y Balance Semanal</h2>
+            <p class="alerta-fuga">
+                <strong>⚠️ Fuga de Tiempo:</strong> Gastaste 900 min en TikTok/Instagram. Nueva meta: <strong>Reducir a 300 min</strong>.
+            </p>
+            <p><strong>Balance del Proyecto:</strong> Planeaste <strong>600 min</strong>, pero ejecutaste <strong>350 min</strong>.</p>
+        </section>
+
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="footer">
+        <p>MinutoZero | GRUPO WSRJE</p>
+    </footer>
+
+    <script src="script.js"></script>
 </body>
+</html>
