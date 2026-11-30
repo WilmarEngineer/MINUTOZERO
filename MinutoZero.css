@@ -99,7 +99,57 @@ body {
 .alerta-titulo {
     margin: 0 0 8px 0;
 }
+.lista-excedentes {
+    margin: 0;
+    padding-left: 20px;
+}
 
+.lista-excedentes li {
+    margin-bottom: 5px;
+}
+
+.texto-prueba {
+    font-size: 13px;
+    color: #64748B;
+    margin-top: 15px;
+}
+
+/* Tabla de agenda */
+.tabla-agenda {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.tabla-agenda th,
+.tabla-agenda td {
+    border: 1px solid #CBD5E1;
+    padding: 8px;
+}
+
+.tabla-agenda thead tr {
+    background-color: #F1F5F9;
+}
+
+.estado-ok {
+    color: #10B981;
+}
+
+.fila-cruce {
+    background-color: #FEF2F2;
+}
+
+.estado-error {
+    color: #EF4444;
+}
+
+/* Auditoría semanal */
+.alerta-fuga {
+    background-color: #FFFBEB;
+    color: #92400E;
+    padding: 10px;
+    border-left: 4px solid #F59E0B;
+}
 /* Pie de página */
 .footer {
     text-align: center;
