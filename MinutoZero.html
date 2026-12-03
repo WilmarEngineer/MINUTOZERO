@@ -55,53 +55,66 @@
           <label for="prio-meta" class="sr-only">Meta semanal en minutos</label>
           <input type="number" id="prio-meta" placeholder="Meta semanal (min)" min="1" required>
         </div>
+        <button type="submit">Agregar Prioridad</button>
+      </form>
 
-                        <th>Prioridad</th>
-                        <th>Horario</th>
-                        <th>Estado</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>1. Proyecto de programación (600 min)</td>
-                        <td>Martes 2:00 pm - 4:00 pm</td>
-                        <td class="estado-ok"><strong>✔️ Agendado</strong></td>
-                    </tr>
-                    <tr>
-                        <td>2. Estudiar para parcial (300 min)</td>
-                        <td>Miércoles 4:00 pm - 6:00 pm</td>
-                        <td class="estado-ok"><strong>✔️ Agendado</strong></td>
-                    </tr>
-                    <tr>
-                        <td>3. Ir al gimnasio (180 min)</td>
-                        <td>Jueves 5:00 pm - 6:30 pm</td>
-                        <td class="estado-ok"><strong>✔️ Agendado</strong></td>
-                    </tr>
-                    <tr class="fila-cruce">
-                        <td>4. Reunión de grupo (90 min)</td>
-                        <td>Martes 3:00 pm - 4:30 pm</td>
-                        <td class="estado-error"><strong>!!! Cruce de horario</strong></td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Prioridad</th>
+              <th scope="col">Meta Planeada (min)</th>
+              <th scope="col">Ejecutado (min)</th>
+              <th scope="col">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-prioridades">
+            <!-- Renderizado dinámico -->
+          </tbody>
+        </table>
+      </div>
+    </section>
 
-        <!-- MÓDULO 4 Y 5: AUDITORÍA SEMANAL -->
-        <section class="modulo">
-            <h2 class="modulo-titulo">4 y 5. Auditoría y Balance Semanal</h2>
-            <p class="alerta-fuga">
-                <strong>⚠️ Fuga de Tiempo:</strong> Gastaste 900 min en TikTok/Instagram. Nueva meta: <strong>Reducir a 300 min</strong>.
-            </p>
-            <p><strong>Balance del Proyecto:</strong> Planeaste <strong>600 min</strong>, pero ejecutaste <strong>350 min</strong>.</p>
-        </section>
+    <!-- MÓDULO 3: REGISTRO DE ACTIVIDADES Y PLANIFICADOR -->
+    <section id="modulo-actividades" class="card" aria-labelledby="titulo-actividades">
+      <h2 id="titulo-actividades">3. Registro de Actividades y Planificador</h2>
+      <p id="alerta-colision" class="alerta" role="status" aria-live="polite"></p>
 
-    </main>
+      <form id="form-actividad" class="grid-form">
+        <div class="campo-grupo">
+          <label for="act-nombre" class="sr-only">Nombre de actividad</label>
+          <input type="text" id="act-nombre" placeholder="Nombre de actividad" required>
+        </div>
+        <div class="campo-grupo">
+          <label for="act-fecha" class="sr-only">Fecha de actividad</label>
+          <input type="date" id="act-fecha" required>
+        </div>
+        <div class="campo-grupo">
+          <label for="act-inicio" class="sr-only">Hora de inicio</label>
+          <input type="time" id="act-inicio" required>
+        </div>
+        <div class="campo-grupo">
+          <label for="act-fin" class="sr-only">Hora de finalización</label>
+          <input type="time" id="act-fin" required>
+        </div>
+        <div class="campo-grupo">
+          <label for="act-categoria" class="sr-only">Categoría</label>
+          <select id="act-categoria" required>
+            <option value="">Categoría...</option>
+            <option value="Académico">Académico</option>
+            <option value="Laboral">Laboral</option>
+            <option value="Personal">Personal</option>
+            <option value="Ocio / Distracción">Ocio / Distracción</option>
+          </select>
+        </div>
+        <div class="campo-grupo">
+          <label for="act-prioridad" class="sr-only">Prioridad asociada</label>
+          <select id="act-prioridad">
+            <option value="">Sin prioridad asociada</option>
+          </select>
+        </div>
+        <button type="submit">Registrar Bloque</button>
+      </form>
 
-    <!-- PIE DE PÁGINA -->
-    <footer class="footer">
-        <p>MinutoZero | GRUPO WSRJE</p>
-    </footer>
+      <!-- MÓDULO 4: AUDITORÍA Y ELIMINACIÓN CONSCIENTE -->
 
-    <script src="script.js"></script>
-</body>
-</html>
