@@ -184,3 +184,102 @@ document.getElementById("form-actividad").addEventListener("submit", (e) => {
   }
 });
 
+// 4. AUDITORÍA Y META DE REDUCCIÓN
+function renderizarActividades() {
+  const tbody = document.getElementById("tabla-actividades");
+  tbody.innerHTML = actividades.map(a => {
+    const prio = prioridades.find(p => p.id === a.prioridadId);
+    const selectId = `decision-act-${a.id}`;
+    const inputMetaId = `meta-act-${a.id}`;
+    const inputMeta = a.decision === "Reducir"
+      ? `<label for="${inputMetaId}" class="sr-only">Meta en minutos para reducir ${escaparHTML(a.nombre)}</label>
+         <input type="number" id="${inputMetaId}" class="meta-reducir" placeholder="Meta min" min="1" value="${escaparHTML(a.metaReduccion)}" onchange="actualizarMeta(${a.id}, this.value)" required>`
+      : "";
+
+    return `
+      <tr>
+        <td>${escaparHTML(a.fecha)}<br><small>${escaparHTML(a.inicio)} - ${escaparHTML(a.fin)}</small></td>
+        <td>${escaparHTML(a.nombre)}</td>
+        <td>${escaparHTML(a.categoria)}</td>
+        <td>${prio ? escaparHTML(prio.nombre) : "—"}</td>
+        <td>${a.duracion} min</td>
+        <td>
+          <div class="decision-wrapper">
+            <label for="${selectId}" class="sr-only">Decisión para ${escaparHTML(a.nombre)}</label>
+            <select id="${selectId}" onchange="cambiarDecision(${a.id}, this.value)">
+              <option value="Mantener" ${a.decision === "Mantener" ? "selected" : ""}>Mantener</option>
+              <option value="Reducir" ${a.decision === "Reducir" ? "selected" : ""}>Reducir</option>
+              <option value="Eliminar" ${a.decision === "Eliminar" ? "selected" : ""}>Eliminar</option>
+            </select>
+            ${inputMeta}
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+window.cambiarDecision = (id, valor) => {
+  const act = actividades.find(a => a.id === id);
+  if (act) {
+    act.decision = valor;
+    if (valor !== "Reducir") act.metaReduccion = "";
+    renderizarActividades();
+  }
+};
+
+window.actualizarMeta = (id, valor) => {
+  const act = actividades.find(a => a.id === id);
+  if (act) act.metaReduccion = valor;
+};
+
+// 5. BOTÓN DE BALANCE SEMANAL
+document.getElementById("btn-ver-balance").addEventListener("click", (e) => {
+  const contenedor = document.getElementById("contenedor-balance");
+  const estaOculto = contenedor.classList.toggle("oculto");
+  e.currentTarget.setAttribute("aria-expanded", String(!estaOculto));
+
+  if (!estaOculto) {
+    generarBalanceSemanal();
+  }
+});
+
+function generarBalanceSemanal() {
+  const categorias = {};
+  actividades.forEach(a => {
+    categorias[a.categoria] = (categorias[a.categoria] || 0) + a.duracion;
+  });
+
+  const divCat = document.getElementById("resumen-categorias");
+  divCat.innerHTML = Object.keys(categorias).length
+    ? Object.entries(categorias).map(([cat, min]) => `
+        <div class="resumen-box">
+          <span>${escaparHTML(cat)}</span>
+          <strong>${min} min</strong>
+        </div>
+      `).join("")
+    : "<p>Aún no hay actividades registradas en la semana.</p>";
+
+  const tbodyBalance = document.getElementById("tabla-balance");
+  tbodyBalance.innerHTML = prioridades.map(p => {
+    const ejecutado = actividades
+      .filter(a => a.prioridadId === p.id)
+      .reduce((sum, a) => sum + a.duracion, 0);
+    const diff = ejecutado - p.meta;
+    const estado = ejecutado >= p.meta ? "Cumplida" : "Pendiente";
+
+    return `
+      <tr>
+        <td><strong>${escaparHTML(p.nombre)}</strong></td>
+        <td>${p.meta} min</td>
+        <td>${ejecutado} min</td>
+        <td>${diff >= 0 ? `+${diff}` : diff} min</td>
+        <td>${estado}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+// Inicialización
+actualizarPresupuesto();
+renderizarPrioridades();
