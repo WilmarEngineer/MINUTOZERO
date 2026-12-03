@@ -1,158 +1,94 @@
-/* Estilos generales */
+/* Paleta con alto contraste WCAG AA/AAA sobre fondos oscuros (#090d16 / #111827 / #1e293b) */
+:root {
+  --bg: #090d16;
+  --surface: #131c2e;
+  --surface-elevated: #1b273f;
+  --border: #334155;
+  --primary: #38bdf8;
+  --primary-text: #06131f;
+  --primary-hover: #7dd3fc;
+  --danger: #dc2626;
+  --danger-hover: #b91c1c;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --text: #f8fafc;
+  --muted: #cbd5e1;
+  --focus-ring: #fde047;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
 body {
-    font-family: Arial, sans-serif;
-    background-color: #F8FAFC;
-    color: #1E293B;
-    margin: 0;
-    padding: 20px;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  padding: 1rem;
+  min-height: 100vh;
 }
 
-/* Encabezado */
-.header {
-    background-color: #1E293B;
-    color: white;
-    padding: 20px;
-    border-radius: 8px;
-    text-align: center;
+/* Clase accesible para etiquetas visuales ocultas pero legibles por lectores de pantalla */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
-.header-titulo {
-    margin: 0;
+header, footer {
+  text-align: center;
+  padding: 1.5rem 0;
 }
 
-.texto-verde {
-    color: #10B981;
+header h1 {
+  color: var(--primary);
+  font-size: 2rem;
+  margin-bottom: 0.25rem;
 }
 
-.header-subtitulo {
-    margin: 5px 0 0 0;
-    color: #CBD5E1;
+header p, footer p {
+  color: var(--muted);
 }
 
-/* Contenedor y módulos */
-.contenedor {
-    max-width: 800px;
-    margin: 20px auto;
+main {
+  max-width: 1000px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
 }
 
-.modulo {
-    background-color: white;
-    padding: 20px;
-    border: 1px solid #CBD5E1;
-    border-radius: 8px;
-    margin-bottom: 15px;
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.5rem;
 }
 
-.modulo-titulo {
-    margin-top: 0;
+h2 {
+  margin-bottom: 1rem;
+  font-size: 1.25rem;
+  color: var(--primary);
 }
 
-/* Tarjeta visual de saldo */
-.tarjeta-saldo {
-    background-color: #050A12;
-    color: white;
-    padding: 15px;
-    border-radius: 8px;
-    border: 2px solid #10B981;
-    margin-bottom: 15px;
+h3 {
+  margin: 1.25rem 0 0.75rem;
+  font-size: 1.05rem;
+  color: var(--text);
 }
 
-.tarjeta-saldo.excedido {
-    border-color: #EF4444;
-}
-
-.tarjeta-base {
-    margin: 0;
-    font-size: 12px;
-    color: #94A3B8;
-}
-
-.tarjeta-minutos {
-    margin: 5px 0;
-    font-size: 26px;
-    color: #10B981;
-}
-
-.tarjeta-minutos.excedido {
-    color: #EF4444;
-}
-
-.tarjeta-estado {
-    margin: 0;
-    font-size: 13px;
-}
-
-/* Alerta de exceso */
-.alerta-exceso {
-    display: none;
-    background-color: #FEF2F2;
-    color: #991B1B;
-    padding: 12px;
-    border-left: 4px solid #EF4444;
-    margin-top: 15px;
-}
-
-.alerta-exceso.visible {
-    display: block;
-}
-
-.alerta-titulo {
-    margin: 0 0 8px 0;
-}
-.lista-excedentes {
-    margin: 0;
-    padding-left: 20px;
-}
-
-.lista-excedentes li {
-    margin-bottom: 5px;
-}
-
-.texto-prueba {
-    font-size: 13px;
-    color: #64748B;
-    margin-top: 15px;
-}
-
-/* Tabla de agenda */
-.tabla-agenda {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: left;
-}
-
-.tabla-agenda th,
-.tabla-agenda td {
-    border: 1px solid #CBD5E1;
-    padding: 8px;
-}
-
-.tabla-agenda thead tr {
-    background-color: #F1F5F9;
-}
-
-.estado-ok {
-    color: #10B981;
-}
-
-.fila-cruce {
-    background-color: #FEF2F2;
-}
-
-.estado-error {
-    color: #EF4444;
-}
-
-/* Auditoría semanal */
-.alerta-fuga {
-    background-color: #FFFBEB;
-    color: #92400E;
-    padding: 10px;
-    border-left: 4px solid #F59E0B;
-}
-/* Pie de página */
-.footer {
-    text-align: center;
-    font-size: 12px;
-    color: #64748B;
+label {
+  display: inline-block;
+  color: var(--text);
+  font-weight: 500;
+  margin-bottom: 0.35rem;
 }
