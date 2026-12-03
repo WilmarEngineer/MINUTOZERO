@@ -95,3 +95,92 @@ function renderizarPrioridades() {
   selectPrio.innerHTML = `<option value="">Sin prioridad asociada</option>` +
     prioridades.map(p => `<option value="${p.id}">${escaparHTML(p.nombre)}</option>`).join("");
 }
+
+document.getElementById("form-prioridad").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (prioridades.length >= 4) {
+    alertaPrioridades.textContent = "Bloqueado: No puedes tener más de 4 prioridades activas.";
+    return;
+  }
+
+  const nombre = document.getElementById("prio-nombre").value.trim();
+  const meta = parseInt(document.getElementById("prio-meta").value, 10);
+  if (!nombre || isNaN(meta) || meta <= 0) return;
+
+  prioridades.push({ id: Date.now() + Math.random(), nombre, meta });
+  e.target.reset();
+  renderizarPrioridades();
+});
+
+window.eliminarPrioridad = (id) => {
+  if (prioridades.length <= 2) {
+    alertaPrioridades.textContent = "Bloqueado: El sistema exige mantener entre 2 y 4 prioridades activas.";
+    return;
+  }
+  prioridades = prioridades.filter(p => p.id !== id);
+  renderizarPrioridades();
+  renderizarActividades();
+};
+
+// 3. ACTIVIDADES, VALIDACIÓN HORARIA Y DETECCIÓN DE COLISIONES
+function horaAMinutos(horaStr) {
+  const [h, m] = horaStr.split(":").map(Number);
+  return h * 60 + m;
+}
+
+document.getElementById("form-actividad").addEventListener("submit", (e) => {
+  e.preventDefault();
+  alertaColision.textContent = "";
+
+  const nombre = document.getElementById("act-nombre").value.trim();
+  const fecha = document.getElementById("act-fecha").value;
+  const inicio = document.getElementById("act-inicio").value;
+  const fin = document.getElementById("act-fin").value;
+  const categoria = document.getElementById("act-categoria").value;
+  const prioridadId = Number(document.getElementById("act-prioridad").value) || null;
+
+  if (!nombre || !fecha || !inicio || !fin || !categoria) {
+    alertaColision.textContent = "Todos los campos obligatorios deben completarse.";
+    return;
+  }
+
+  const minInicio = horaAMinutos(inicio);
+  const minFin = horaAMinutos(fin);
+
+  if (minFin <= minInicio) {
+    alertaColision.textContent = "Coherencia temporal: La hora final debe ser posterior a la hora inicial.";
+    return;
+  }
+
+  const hayColision = actividades.some(a =>
+    a.fecha === fecha && (minInicio < a.minFin && minFin > a.minInicio)
+  );
+
+  if (hayColision) {
+    alertaColision.textContent = "Cruce de horario detectado: Ya existe una actividad programada en ese rango.";
+    return;
+  }
+
+  actividades.push({
+    id: Date.now() + Math.random(),
+    nombre,
+    fecha,
+    inicio,
+    fin,
+    minInicio,
+    minFin,
+    duracion: minFin - minInicio,
+    categoria,
+    prioridadId,
+    decision: "Mantener",
+    metaReduccion: ""
+  });
+
+  e.target.reset();
+  renderizarPrioridades();
+  renderizarActividades();
+  if (!document.getElementById("contenedor-balance").classList.contains("oculto")) {
+    generarBalanceSemanal();
+  }
+});
+
