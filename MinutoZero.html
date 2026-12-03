@@ -1,61 +1,61 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <title>MinutoZero - Presupuesto Diario</title>
-    <link rel="stylesheet" href="MinutoZero.css">
-    <script src="MinutoZero.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MinutoZero — Tiempo con Propósito</title>
+  <link rel="stylesheet" href="Minutozero.css">
 </head>
 <body>
+  <header>
+    <h1>MinutoZero</h1>
+    <p>Presupuesta, prioriza y audita tus 1.440 minutos diarios</p>
+  </header>
 
-    <!-- ENCABEZADO PRINCIPAL -->
-    <header class="header">
-        <h1 class="header-titulo">Minuto<span class="texto-verde">Zero</span></h1>
-        <p class="header-subtitulo">Tu presupuesto diario de 1.440 minutos para universitarios</p>
-    </header>
+  <main>
+    <!-- MÓDULO 1: PRESUPUESTO DIARIO (1440 MIN) -->
+    <section id="modulo-presupuesto" class="card" aria-labelledby="titulo-presupuesto">
+      <h2 id="titulo-presupuesto">1. Presupuesto Diario (1.440 min)</h2>
+      <div class="grid-2">
+        <div>
+          <label for="horas-sueno">Horas de sueño diario:</label>
+          <input type="number" id="horas-sueno" value="8" min="0" max="24" step="0.5">
+        </div>
+        <div class="resumen-box" aria-live="polite">
+          <span>Disponible Hoy:</span>
+          <strong id="minutos-disponibles">960 min</strong>
+        </div>
+      </div>
 
-    <!-- CONTENEDOR DE LOS MÓDULOS -->
-    <main class="contenedor">
+      <form id="form-compromiso" class="inline-form">
+        <div class="campo-grupo flex-grow">
+          <label for="comp-nombre" class="sr-only">Compromiso fijo</label>
+          <input type="text" id="comp-nombre" placeholder="Compromiso fijo (ej. Trabajo, Clases)" required>
+        </div>
+        <div class="campo-grupo">
+          <label for="comp-minutos" class="sr-only">Minutos por día</label>
+          <input type="number" id="comp-minutos" placeholder="Minutos/día" min="1" max="1440" required>
+        </div>
+        <button type="submit">Agregar Compromiso</button>
+      </form>
+      <ul id="lista-compromisos"></ul>
+    </section>
 
-        <!-- MÓDULO 1: TARJETA DE SALDO Y CONTROL DE LÍMITE -->
-        <section class="modulo">
-            <h2 class="modulo-titulo">1. Tu Tarjeta de Saldo Diario (Usuario: Wilmar)</h2>
+    <!-- MÓDULO 2: PRIORIDADES SEMANALES (2 a 4 activas) -->
+    <section id="modulo-prioridades" class="card" aria-labelledby="titulo-prioridades">
+      <h2 id="titulo-prioridades">2. Prioridades Semanales (Mín. 2 — Máx. 4)</h2>
+      <p id="alerta-prioridades" class="alerta" role="status" aria-live="polite"></p>
 
-            <!-- TARJETA VISUAL DE SALDO -->
-            <div id="tarjeta" class="tarjeta-saldo">
-                <p class="tarjeta-base">BASE DIARIA: 1.440 MINUTOS</p>
-                <h3 id="saldo-texto" class="tarjeta-minutos">600 minutos libres</h3>
-                <p id="tarjeta-estado" class="tarjeta-estado">Estado: Presupuesto normal</p>
-            </div>
+      <form id="form-prioridad" class="inline-form">
+        <div class="campo-grupo flex-grow">
+          <label for="prio-nombre" class="sr-only">Nombre de la prioridad</label>
+          <input type="text" id="prio-nombre" placeholder="Nombre de la prioridad (ej. Proyecto Web)" required>
+        </div>
+        <div class="campo-grupo">
+          <label for="prio-meta" class="sr-only">Meta semanal en minutos</label>
+          <input type="number" id="prio-meta" placeholder="Meta semanal (min)" min="1" required>
+        </div>
 
-            <!-- LISTA DE GASTOS FIJOS -->
-            <p>Gastos fijos del día (840 min):</p>
-            <ul>
-                <li>Sueño (8 horas): <strong>480 min</strong></li>
-                <li>Clases (4 horas): <strong>240 min</strong></li>
-                <li>Tomar y jugar (2 horas): <strong>120 min</strong></li>
-            </ul>
-
-            <!-- ALERTA OCULTA: SOLO APARECE CUANDO SE PASA DE 1.440 MIN -->
-            <div id="alerta-exceso" class="alerta-exceso">
-                <p class="alerta-titulo"><strong>⚠️ Límite excedido: Preparando desinstalación de apps excedentes</strong></p>
-                <ul id="lista-excedentes" class="lista-excedentes"></ul>
-            </div>
-
-            <!-- BOTONES DE PRUEBA PARA EL WIREFRAME -->
-            <p class="texto-prueba">Probar consumo extra:</p>
-            <button onclick="agregarApp('TikTok', 450)">+ TikTok (450 min)</button>
-            <button onclick="agregarApp('Instagram', 300)">+ Instagram (300 min)</button>
-        </section>
-
-        <!-- MÓDULO 2 Y 3: PRIORIDADES Y HORARIOS -->
-        <section class="modulo">
-            <h2 class="modulo-titulo">2 y 3. Inversiones Prioritarias y Agenda</h2>
-            <p>Elige máximo 4 metas a la semana. El sistema te avisa si se cruzan los horarios:</p>
-            
-            <table class="tabla-agenda">
-                <thead>
-                    <tr>
                         <th>Prioridad</th>
                         <th>Horario</th>
                         <th>Estado</th>
