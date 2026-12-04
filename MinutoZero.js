@@ -1,5 +1,11 @@
 const MINUTOS_DIA = 1440;
 
+let perfilUsuario = {
+  nombre: "",
+  rol: "",
+  metaGeneral: ""
+};
+
 let compromisos = [
   { id: 1, nombre: "Transporte / Alimentación", minutos: 120 }
 ];
@@ -16,6 +22,14 @@ const inputSueno = document.getElementById("horas-sueno");
 const spanDisponibles = document.getElementById("minutos-disponibles");
 const alertaPrioridades = document.getElementById("alerta-prioridades");
 const alertaColision = document.getElementById("alerta-colision");
+const alertaAuditoria = document.getElementById("alerta-auditoria");
+const alertaPresupuesto = document.getElementById("alerta-presupuesto");
+
+let ultimoSuenoValido = inputSueno.value;
+
+const filtroFecha = document.getElementById("filtro-fecha");
+const filtroCategoria = document.getElementById("filtro-categoria");
+const filtroPrioridad = document.getElementById("filtro-prioridad");
 
 function escaparHTML(texto) {
   return String(texto)
@@ -26,7 +40,34 @@ function escaparHTML(texto) {
     .replace(/'/g, "&#39;");
 }
 
-// 1. CÁLCULO DE PRESUPUESTO DIARIO (1440 MIN)
+// 1A. CONFIGURACIÓN INICIAL DEL PERFIL DE USUARIO (MÓDULO 1)
+document.getElementById("form-perfil").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const nombre = document.getElementById("perfil-nombre").value.trim();
+  const rol = document.getElementById("perfil-rol").value;
+  const metaGeneral = document.getElementById("perfil-meta").value.trim();
+
+  const estadoPerfil = document.getElementById("estado-perfil");
+
+  if (!nombre || !rol || !metaGeneral) {
+    estadoPerfil.textContent = "Completa todos los campos del perfil.";
+    return;
+  }
+
+  if (nombre.length > 60 || metaGeneral.length > 120) {
+    estadoPerfil.textContent = "El nombre admite hasta 60 caracteres y la meta hasta 120.";
+    return;
+  }
+
+  perfilUsuario = { nombre, rol, metaGeneral };
+
+  document.getElementById("estado-perfil").textContent =
+    `Perfil activo: ${nombre} (${rol}) — Meta semanal: "${metaGeneral}".`;
+  document.getElementById("saludo-perfil").textContent =
+    `Usuario: ${nombre} | Rol: ${rol} | Enfoque semanal: ${metaGeneral}`;
+});
+
+// 1B. CÁLCULO DE PRESUPUESTO DIARIO (1.440 MIN)
 function actualizarPresupuesto() {
   const minSueno = (parseFloat(inputSueno.value) || 0) * 60;
   const minCompromisos = compromisos.reduce((acc, item) => acc + item.minutos, 0);
@@ -34,6 +75,9 @@ function actualizarPresupuesto() {
 
   spanDisponibles.textContent = `${disponibles} min`;
   spanDisponibles.style.color = disponibles < 0 ? "#f87171" : "var(--success)";
+  alertaPresupuesto.textContent = disponibles < 0
+    ? "El presupuesto supera los 1.440 minutos diarios. Ajusta las horas de sueño o los compromisos."
+    : "";
 
   const lista = document.getElementById("lista-compromisos");
   lista.innerHTML = compromisos.map(c => `
@@ -50,6 +94,15 @@ document.getElementById("form-compromiso").addEventListener("submit", (e) => {
   const minutos = parseInt(document.getElementById("comp-minutos").value, 10);
   if (!nombre || isNaN(minutos) || minutos <= 0) return;
 
+  const minSueno = (parseFloat(inputSueno.value) || 0) * 60;
+  const minCompromisos = compromisos.reduce((acc, item) => acc + item.minutos, 0);
+
+  if (minSueno + minCompromisos + minutos > MINUTOS_DIA) {
+    alertaPresupuesto.textContent = "No se puede agregar el compromiso: se superarían los 1.440 minutos diarios.";
+    return;
+  }
+
+  alertaPresupuesto.textContent = "";
   compromisos.push({ id: Date.now() + Math.random(), nombre, minutos });
   e.target.reset();
   actualizarPresupuesto();
@@ -57,15 +110,32 @@ document.getElementById("form-compromiso").addEventListener("submit", (e) => {
 
 window.eliminarCompromiso = (id) => {
   compromisos = compromisos.filter(c => c.id !== id);
+  alertaPresupuesto.textContent = "";
   actualizarPresupuesto();
 };
 
-inputSueno.addEventListener("input", actualizarPresupuesto);
+inputSueno.addEventListener("change", () => {
+  const horas = Number(inputSueno.value);
+  const minCompromisos = compromisos.reduce((acc, item) => acc + item.minutos, 0);
+
+  if (!Number.isFinite(horas) || horas < 0 || horas > 24 ||
+      (horas * 60) + minCompromisos > MINUTOS_DIA) {
+    alertaPresupuesto.textContent = "Ese valor supera el presupuesto diario de 1.440 minutos o no es válido.";
+    inputSueno.value = ultimoSuenoValido;
+    actualizarPresupuesto();
+    return;
+  }
+
+  ultimoSuenoValido = inputSueno.value;
+  alertaPresupuesto.textContent = "";
+  actualizarPresupuesto();
+});
 
 // 2. GESTIÓN DE PRIORIDADES (MÍNIMO 2, MÁXIMO 4)
 function renderizarPrioridades() {
   const tbody = document.getElementById("tabla-prioridades");
   const selectPrio = document.getElementById("act-prioridad");
+  const valorFiltroActual = filtroPrioridad.value;
 
   if (prioridades.length < 2) {
     alertaPrioridades.textContent = "Requerimiento: Debes mantener al menos 2 prioridades activas.";
@@ -92,8 +162,17 @@ function renderizarPrioridades() {
     `;
   }).join("");
 
-  selectPrio.innerHTML = `<option value="">Sin prioridad asociada</option>` +
-    prioridades.map(p => `<option value="${p.id}">${escaparHTML(p.nombre)}</option>`).join("");
+  const opcionesPrio = prioridades
+    .map(p => `<option value="${p.id}">${escaparHTML(p.nombre)}</option>`)
+    .join("");
+
+  selectPrio.innerHTML = `<option value="">Sin prioridad asociada</option>` + opcionesPrio;
+
+  filtroPrioridad.innerHTML =
+    `<option value="">Todas las prioridades</option>` +
+    `<option value="sin-prioridad">Sin prioridad asociada</option>` +
+    opcionesPrio;
+  filtroPrioridad.value = valorFiltroActual;
 }
 
 document.getElementById("form-prioridad").addEventListener("submit", (e) => {
@@ -107,6 +186,15 @@ document.getElementById("form-prioridad").addEventListener("submit", (e) => {
   const meta = parseInt(document.getElementById("prio-meta").value, 10);
   if (!nombre || isNaN(meta) || meta <= 0) return;
 
+  const nombreExiste = prioridades.some(p =>
+    p.nombre.toLowerCase() === nombre.toLowerCase()
+  );
+
+  if (nombreExiste) {
+    alertaPrioridades.textContent = "Ya existe una prioridad con ese nombre.";
+    return;
+  }
+
   prioridades.push({ id: Date.now() + Math.random(), nombre, meta });
   e.target.reset();
   renderizarPrioridades();
@@ -119,13 +207,53 @@ window.eliminarPrioridad = (id) => {
   }
   prioridades = prioridades.filter(p => p.id !== id);
   renderizarPrioridades();
+  renderizarAgenda();
+  renderizarResumenCategoriasM4();
   renderizarActividades();
 };
 
-// 3. ACTIVIDADES, VALIDACIÓN HORARIA Y DETECCIÓN DE COLISIONES
+// 3. ACTIVIDADES, VALIDACIÓN HORARIA, COLISIONES Y VISTA DE AGENDA (MÓDULO 3)
 function horaAMinutos(horaStr) {
   const [h, m] = horaStr.split(":").map(Number);
   return h * 60 + m;
+}
+
+function renderizarAgenda() {
+  const contenedorAgenda = document.getElementById("vista-agenda");
+  if (!actividades.length) {
+    contenedorAgenda.innerHTML = `<p class="texto-vacio">No hay bloques programados en la agenda.</p>`;
+    return;
+  }
+
+  const porFecha = {};
+  actividades.forEach(a => {
+    if (!porFecha[a.fecha]) porFecha[a.fecha] = [];
+    porFecha[a.fecha].push(a);
+  });
+
+  const fechasOrdenadas = Object.keys(porFecha).sort();
+  contenedorAgenda.innerHTML = fechasOrdenadas.map(fecha => {
+    const bloquesDia = porFecha[fecha]
+      .slice()
+      .sort((a, b) => a.minInicio - b.minInicio)
+      .map(b => {
+        const prio = prioridades.find(p => p.id === b.prioridadId);
+        return `
+          <li class="agenda-bloque-item">
+            <span class="agenda-bloque-hora">${escaparHTML(b.inicio)} - ${escaparHTML(b.fin)} (${b.duracion} min)</span>
+            <strong>${escaparHTML(b.nombre)}</strong>
+            <span class="agenda-bloque-meta">${escaparHTML(b.categoria)} • ${prio ? escaparHTML(prio.nombre) : "Sin prioridad"}</span>
+          </li>
+        `;
+      }).join("");
+
+    return `
+      <article class="agenda-dia-card">
+        <h4 class="agenda-dia-titulo">Fecha: ${escaparHTML(fecha)}</h4>
+        <ul class="agenda-lista-bloques">${bloquesDia}</ul>
+      </article>
+    `;
+  }).join("");
 }
 
 document.getElementById("form-actividad").addEventListener("submit", (e) => {
@@ -173,27 +301,89 @@ document.getElementById("form-actividad").addEventListener("submit", (e) => {
     categoria,
     prioridadId,
     decision: "Mantener",
-    metaReduccion: ""
+    metaReduccion: "",
+    metaConfirmada: false
   });
 
   e.target.reset();
   renderizarPrioridades();
+  renderizarAgenda();
+  renderizarResumenCategoriasM4();
   renderizarActividades();
+
   if (!document.getElementById("contenedor-balance").classList.contains("oculto")) {
     generarBalanceSemanal();
   }
 });
 
-// 4. AUDITORÍA Y META DE REDUCCIÓN
+// 4. AUDITORÍA SEMANAL, TABLERO DE CATEGORÍAS, FILTROS Y REGLA 6
+function construirHtmlResumenCategorias() {
+  const categoriasBase = ["Académico", "Laboral", "Personal", "Ocio / Distracción"];
+  const totales = {};
+  categoriasBase.forEach(c => { totales[c] = 0; });
+
+  actividades.forEach(a => {
+    totales[a.categoria] = (totales[a.categoria] || 0) + a.duracion;
+  });
+
+  return Object.entries(totales).map(([cat, min]) => `
+    <div class="resumen-box">
+      <span>${escaparHTML(cat)}</span>
+      <strong>${min} min</strong>
+    </div>
+  `).join("");
+}
+
+function renderizarResumenCategoriasM4() {
+  const contenedorM4 = document.getElementById("resumen-categorias-m4");
+  contenedorM4.innerHTML = construirHtmlResumenCategorias();
+}
+
+function obtenerActividadesFiltradas() {
+  const fFecha = filtroFecha.value;
+  const fCat = filtroCategoria.value;
+  const fPrio = filtroPrioridad.value;
+
+  return actividades.filter(a => {
+    const coincideFecha = !fFecha || a.fecha === fFecha;
+    const coincideCat = !fCat || a.categoria === fCat;
+    const coincidePrio =
+      !fPrio ||
+      (fPrio === "sin-prioridad" && !a.prioridadId) ||
+      String(a.prioridadId) === fPrio;
+
+    return coincideFecha && coincideCat && coincidePrio;
+  });
+}
+
 function renderizarActividades() {
   const tbody = document.getElementById("tabla-actividades");
-  tbody.innerHTML = actividades.map(a => {
+  const filtradas = obtenerActividadesFiltradas();
+
+  if (!filtradas.length) {
+    const mensaje = actividades.length
+      ? "No hay actividades que coincidan con los filtros seleccionados."
+      : "Aún no hay actividades registradas.";
+    tbody.innerHTML = `<tr><td colspan="6" class="texto-vacio">${mensaje}</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtradas.map(a => {
     const prio = prioridades.find(p => p.id === a.prioridadId);
     const selectId = `decision-act-${a.id}`;
     const inputMetaId = `meta-act-${a.id}`;
-    const inputMeta = a.decision === "Reducir"
-      ? `<label for="${inputMetaId}" class="sr-only">Meta en minutos para reducir ${escaparHTML(a.nombre)}</label>
-         <input type="number" id="${inputMetaId}" class="meta-reducir" placeholder="Meta min" min="1" value="${escaparHTML(a.metaReduccion)}" onchange="actualizarMeta(${a.id}, this.value)" required>`
+
+    const estadoMeta = a.metaConfirmada && a.metaReduccion
+      ? `<span class="badge-meta-guardada">Meta: ${escaparHTML(a.metaReduccion)} min</span>`
+      : "";
+
+    const formReduccion = a.decision === "Reducir"
+      ? `<form class="form-reduccion-inline" onsubmit="guardarMetaReduccion(event, ${a.id})">
+           <label for="${inputMetaId}" class="sr-only">Meta en minutos para reducir ${escaparHTML(a.nombre)}</label>
+           <input type="number" id="${inputMetaId}" class="meta-reducir" placeholder="Meta min" min="1" max="${a.duracion - 1 > 0 ? a.duracion - 1 : a.duracion}" value="${escaparHTML(a.metaReduccion)}" required>
+           <button type="submit" class="btn-guardar-meta">Guardar</button>
+           ${estadoMeta}
+         </form>`
       : "";
 
     return `
@@ -211,7 +401,7 @@ function renderizarActividades() {
               <option value="Reducir" ${a.decision === "Reducir" ? "selected" : ""}>Reducir</option>
               <option value="Eliminar" ${a.decision === "Eliminar" ? "selected" : ""}>Eliminar</option>
             </select>
-            ${inputMeta}
+            ${formReduccion}
           </div>
         </td>
       </tr>
@@ -221,17 +411,49 @@ function renderizarActividades() {
 
 window.cambiarDecision = (id, valor) => {
   const act = actividades.find(a => a.id === id);
-  if (act) {
-    act.decision = valor;
-    if (valor !== "Reducir") act.metaReduccion = "";
-    renderizarActividades();
+  if (!act) return;
+
+  alertaAuditoria.textContent = "";
+  act.decision = valor;
+  if (valor !== "Reducir") {
+    act.metaReduccion = "";
+    act.metaConfirmada = false;
+  } else {
+    alertaAuditoria.textContent = `Define una meta de reducción en minutos y pulsa "Guardar" para "${act.nombre}".`;
   }
+  renderizarActividades();
 };
 
-window.actualizarMeta = (id, valor) => {
+window.guardarMetaReduccion = (event, id) => {
+  event.preventDefault();
   const act = actividades.find(a => a.id === id);
-  if (act) act.metaReduccion = valor;
+  if (!act) return;
+
+  const inputEl = document.getElementById(`meta-act-${id}`);
+  const valor = parseInt(inputEl.value, 10);
+
+  if (isNaN(valor) || valor <= 0) {
+    alertaAuditoria.textContent = "Debes ingresar una meta válida mayor a 0 minutos antes de guardar.";
+    inputEl.focus();
+    return;
+  }
+
+  act.metaReduccion = String(valor);
+  act.metaConfirmada = true;
+  alertaAuditoria.textContent = `Meta de reducción guardada para "${act.nombre}": ${valor} min.`;
+  renderizarActividades();
 };
+
+filtroFecha.addEventListener("change", renderizarActividades);
+filtroCategoria.addEventListener("change", renderizarActividades);
+filtroPrioridad.addEventListener("change", renderizarActividades);
+
+document.getElementById("btn-limpiar-filtros").addEventListener("click", () => {
+  filtroFecha.value = "";
+  filtroCategoria.value = "";
+  filtroPrioridad.value = "";
+  renderizarActividades();
+});
 
 // 5. BOTÓN DE BALANCE SEMANAL
 document.getElementById("btn-ver-balance").addEventListener("click", (e) => {
@@ -245,20 +467,8 @@ document.getElementById("btn-ver-balance").addEventListener("click", (e) => {
 });
 
 function generarBalanceSemanal() {
-  const categorias = {};
-  actividades.forEach(a => {
-    categorias[a.categoria] = (categorias[a.categoria] || 0) + a.duracion;
-  });
-
   const divCat = document.getElementById("resumen-categorias");
-  divCat.innerHTML = Object.keys(categorias).length
-    ? Object.entries(categorias).map(([cat, min]) => `
-        <div class="resumen-box">
-          <span>${escaparHTML(cat)}</span>
-          <strong>${min} min</strong>
-        </div>
-      `).join("")
-    : "<p>Aún no hay actividades registradas en la semana.</p>";
+  divCat.innerHTML = construirHtmlResumenCategorias();
 
   const tbodyBalance = document.getElementById("tabla-balance");
   tbodyBalance.innerHTML = prioridades.map(p => {
@@ -283,3 +493,6 @@ function generarBalanceSemanal() {
 // Inicialización
 actualizarPresupuesto();
 renderizarPrioridades();
+renderizarAgenda();
+renderizarResumenCategoriasM4();
+renderizarActividades();
