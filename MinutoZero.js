@@ -206,6 +206,15 @@ window.eliminarPrioridad = (id) => {
     return;
   }
   prioridades = prioridades.filter(p => p.id !== id);
+
+  actividades.forEach(a => {
+    if (a.prioridadId === id) a.prioridadId = null;
+  });
+
+  if (filtroPrioridad.value === String(id)) {
+    filtroPrioridad.value = "";
+  }
+
   renderizarPrioridades();
   renderizarAgenda();
   renderizarResumenCategoriasM4();
