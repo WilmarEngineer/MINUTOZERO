@@ -23,6 +23,9 @@ const spanDisponibles = document.getElementById("minutos-disponibles");
 const alertaPrioridades = document.getElementById("alerta-prioridades");
 const alertaColision = document.getElementById("alerta-colision");
 const alertaAuditoria = document.getElementById("alerta-auditoria");
+const alertaPresupuesto = document.getElementById("alerta-presupuesto");
+
+let ultimoSuenoValido = inputSueno.value;
 
 const filtroFecha = document.getElementById("filtro-fecha");
 const filtroCategoria = document.getElementById("filtro-categoria");
@@ -72,6 +75,9 @@ function actualizarPresupuesto() {
 
   spanDisponibles.textContent = `${disponibles} min`;
   spanDisponibles.style.color = disponibles < 0 ? "#f87171" : "var(--success)";
+  alertaPresupuesto.textContent = disponibles < 0
+    ? "El presupuesto supera los 1.440 minutos diarios. Ajusta las horas de sueño o los compromisos."
+    : "";
 
   const lista = document.getElementById("lista-compromisos");
   lista.innerHTML = compromisos.map(c => `
@@ -88,6 +94,15 @@ document.getElementById("form-compromiso").addEventListener("submit", (e) => {
   const minutos = parseInt(document.getElementById("comp-minutos").value, 10);
   if (!nombre || isNaN(minutos) || minutos <= 0) return;
 
+  const minSueno = (parseFloat(inputSueno.value) || 0) * 60;
+  const minCompromisos = compromisos.reduce((acc, item) => acc + item.minutos, 0);
+
+  if (minSueno + minCompromisos + minutos > MINUTOS_DIA) {
+    alertaPresupuesto.textContent = "No se puede agregar el compromiso: se superarían los 1.440 minutos diarios.";
+    return;
+  }
+
+  alertaPresupuesto.textContent = "";
   compromisos.push({ id: Date.now() + Math.random(), nombre, minutos });
   e.target.reset();
   actualizarPresupuesto();
@@ -95,10 +110,26 @@ document.getElementById("form-compromiso").addEventListener("submit", (e) => {
 
 window.eliminarCompromiso = (id) => {
   compromisos = compromisos.filter(c => c.id !== id);
+  alertaPresupuesto.textContent = "";
   actualizarPresupuesto();
 };
 
-inputSueno.addEventListener("input", actualizarPresupuesto);
+inputSueno.addEventListener("change", () => {
+  const horas = Number(inputSueno.value);
+  const minCompromisos = compromisos.reduce((acc, item) => acc + item.minutos, 0);
+
+  if (!Number.isFinite(horas) || horas < 0 || horas > 24 ||
+      (horas * 60) + minCompromisos > MINUTOS_DIA) {
+    alertaPresupuesto.textContent = "Ese valor supera el presupuesto diario de 1.440 minutos o no es válido.";
+    inputSueno.value = ultimoSuenoValido;
+    actualizarPresupuesto();
+    return;
+  }
+
+  ultimoSuenoValido = inputSueno.value;
+  alertaPresupuesto.textContent = "";
+  actualizarPresupuesto();
+});
 
 // 2. GESTIÓN DE PRIORIDADES (MÍNIMO 2, MÁXIMO 4)
 function renderizarPrioridades() {
