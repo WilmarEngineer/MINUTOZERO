@@ -223,6 +223,10 @@ window.eliminarPrioridad = (id) => {
 
 // 3. ACTIVIDADES, VALIDACIÓN HORARIA, COLISIONES Y VISTA DE AGENDA (MÓDULO 3)
 function horaAMinutos(horaStr) {
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(horaStr)) {
+    return NaN;
+  }
+
   const [h, m] = horaStr.split(":").map(Number);
   return h * 60 + m;
 }
@@ -284,8 +288,15 @@ document.getElementById("form-actividad").addEventListener("submit", (e) => {
   const minInicio = horaAMinutos(inicio);
   const minFin = horaAMinutos(fin);
 
+  if (Number.isNaN(minInicio) || Number.isNaN(minFin)) {
+    alertaColision.textContent = "Ingresa una hora de inicio y finalización válida.";
+    document.getElementById("act-inicio").focus();
+    return;
+  }
+
   if (minFin <= minInicio) {
     alertaColision.textContent = "Coherencia temporal: La hora final debe ser posterior a la hora inicial.";
+    document.getElementById("act-fin").focus();
     return;
   }
 
@@ -295,6 +306,7 @@ document.getElementById("form-actividad").addEventListener("submit", (e) => {
 
   if (hayColision) {
     alertaColision.textContent = "Cruce de horario detectado: Ya existe una actividad programada en ese rango.";
+    document.getElementById("act-inicio").focus();
     return;
   }
 
