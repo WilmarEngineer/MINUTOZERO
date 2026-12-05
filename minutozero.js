@@ -30,6 +30,27 @@ let ultimoSuenoValido = inputSueno.value;
 const filtroFecha = document.getElementById("filtro-fecha");
 const filtroCategoria = document.getElementById("filtro-categoria");
 const filtroPrioridad = document.getElementById("filtro-prioridad");
+const botonTema = document.getElementById("btn-tema");
+
+// 0. CAMBIO ENTRE TEMA CLARO Y OSCURO
+function aplicarTema(tema) {
+  const temaClaro = tema === "claro";
+  document.body.classList.toggle("tema-claro", temaClaro);
+  botonTema.textContent = temaClaro ? "Usar tema oscuro" : "Usar tema claro";
+  botonTema.setAttribute("aria-pressed", String(temaClaro));
+}
+
+const temaGuardado = localStorage.getItem("temaMinutoZero") || "oscuro";
+aplicarTema(temaGuardado);
+
+botonTema.addEventListener("click", () => {
+  const nuevoTema = document.body.classList.contains("tema-claro")
+    ? "oscuro"
+    : "claro";
+
+  localStorage.setItem("temaMinutoZero", nuevoTema);
+  aplicarTema(nuevoTema);
+});
 
 function escaparHTML(texto) {
   return String(texto)
