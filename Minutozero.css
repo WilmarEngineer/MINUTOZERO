@@ -410,18 +410,24 @@ th {
 }
 
 @media (max-width: 600px) {
-  table, thead, tbody, th, td, tr {
-    display: block;
+  .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
-  thead {
-    display: none;
+
+  table {
+    min-width: 620px;
   }
-  td {
-    border: none;
-    padding: 0.35rem 0;
+
+  th, td {
+    white-space: normal;
   }
-  tr {
-    border-bottom: 1px solid var(--border);
-    padding: 0.65rem 0;
+
+  .agenda-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    padding: 1rem;
   }
 }
