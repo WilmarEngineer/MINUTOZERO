@@ -31,6 +31,7 @@ body {
   line-height: 1.5;
   padding: 1rem;
   min-height: 100vh;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .sr-only {
@@ -407,6 +408,32 @@ th {
   color: var(--success);
   font-size: 0.82rem;
   font-weight: 600;
+}
+
+/* Tema claro: cambia los colores usando las mismas variables del tema oscuro. */
+body.tema-claro {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-elevated: #e2e8f0;
+  --border: #cbd5e1;
+  --primary: #0369a1;
+  --primary-text: #ffffff;
+  --primary-hover: #0284c7;
+  --secondary: #475569;
+  --secondary-hover: #334155;
+  --danger: #b91c1c;
+  --danger-hover: #991b1b;
+  --success: #15803d;
+  --warning: #92400e;
+  --text: #0f172a;
+  --muted: #475569;
+  --focus-ring: #7c3aed;
+}
+
+.btn-tema {
+  margin: 0.75rem auto;
+  display: inline-block;
+  padding: 0.55rem 0.9rem;
 }
 
 @media (max-width: 600px) {
