@@ -440,6 +440,13 @@ window.cambiarDecision = (id, valor) => {
   if (!act) return;
 
   alertaAuditoria.textContent = "";
+
+  if (valor === "Reducir" && act.duracion <= 1) {
+    alertaAuditoria.textContent = "No es posible reducir esta actividad: su duración debe ser de al menos 2 minutos.";
+    renderizarActividades();
+    return;
+  }
+
   act.decision = valor;
   if (valor !== "Reducir") {
     act.metaReduccion = "";
@@ -458,8 +465,8 @@ window.guardarMetaReduccion = (event, id) => {
   const inputEl = document.getElementById(`meta-act-${id}`);
   const valor = parseInt(inputEl.value, 10);
 
-  if (isNaN(valor) || valor <= 0) {
-    alertaAuditoria.textContent = "Debes ingresar una meta válida mayor a 0 minutos antes de guardar.";
+  if (isNaN(valor) || valor <= 0 || valor >= act.duracion) {
+    alertaAuditoria.textContent = `La meta debe ser mayor a 0 y menor que la duración original (${act.duracion} min).`;
     inputEl.focus();
     return;
   }
