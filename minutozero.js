@@ -233,6 +233,9 @@ function horaAMinutos(horaStr) {
 
 function renderizarAgenda() {
   const contenedorAgenda = document.getElementById("vista-agenda");
+  const contadorAgenda = document.getElementById("contador-agenda");
+  contadorAgenda.textContent = `${actividades.length} bloques registrados`;
+
   if (!actividades.length) {
     contenedorAgenda.innerHTML = `<p class="texto-vacio">No hay bloques programados en la agenda.</p>`;
     return;
