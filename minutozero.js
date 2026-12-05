@@ -383,6 +383,8 @@ function obtenerActividadesFiltradas() {
 function renderizarActividades() {
   const tbody = document.getElementById("tabla-actividades");
   const filtradas = obtenerActividadesFiltradas();
+  document.getElementById("contador-actividades").textContent =
+    `${filtradas.length} de ${actividades.length} actividades encontradas`;
 
   if (!filtradas.length) {
     const mensaje = actividades.length
