@@ -186,6 +186,15 @@ document.getElementById("form-prioridad").addEventListener("submit", (e) => {
   const meta = parseInt(document.getElementById("prio-meta").value, 10);
   if (!nombre || isNaN(meta) || meta <= 0) return;
 
+  const nombreExiste = prioridades.some(p =>
+    p.nombre.toLowerCase() === nombre.toLowerCase()
+  );
+
+  if (nombreExiste) {
+    alertaPrioridades.textContent = "Ya existe una prioridad con ese nombre.";
+    return;
+  }
+
   prioridades.push({ id: Date.now() + Math.random(), nombre, meta });
   e.target.reset();
   renderizarPrioridades();
